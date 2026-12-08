@@ -1,0 +1,41 @@
+
+name: SLIME Android APK Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build SLIME APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract SLIME project
+        run: |
+          unzip -q SLIME-Unity-Project.zip -d extracted
+          test -f extracted/SLIME/ProjectSettings/ProjectVersion.txt
+
+      - name: Build Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: extracted/SLIME
+          unityVersion: 6000.6.8f1
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildName: SLIME
+          buildsPath: build
+
+      - name: Upload SLIME APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SLIME-Android-APK
+          path: build/
+          if-no-files-found: error
+          retention-days: 14
