@@ -28,6 +28,9 @@ namespace CardboardXR.Demos.Video
         const float k_SkipSeconds = 10f;
         const int k_EntriesPerPage = 5;
         const float k_StatusSeconds = 5f;
+        // Keep the GPU video surface bounded on mobile. The decoder can still read the source size,
+        // but the texture sampled by both eyes never exceeds this dimension.
+        const int k_MaxVideoTextureDimension = 2048;
 
         [SerializeField] VideoSphere m_Sphere;
         // The repository's placeholders. Any other videos in StreamingAssets (Tools/make_videos.sh copies
@@ -158,12 +161,23 @@ namespace CardboardXR.Demos.Video
         void OnPrepared(VideoPlayer player)
         {
             var entry = m_Library[m_Current];
-            var width = (int)player.width;
-            var height = (int)player.height;
+            var sourceWidth = (int)player.width;
+            var sourceHeight = (int)player.height;
+            var scale = Mathf.Min(1f, k_MaxVideoTextureDimension / (float)Mathf.Max(sourceWidth, sourceHeight));
+            // Even dimensions are friendlier to common mobile video surfaces and chroma layouts.
+            var width = Mathf.Max(2, Mathf.RoundToInt(sourceWidth * scale) & ~1);
+            var height = Mathf.Max(2, Mathf.RoundToInt(sourceHeight * scale) & ~1);
             if (m_Texture == null || m_Texture.width != width || m_Texture.height != height)
             {
                 ReleaseTexture();
-                m_Texture = new RenderTexture(width, height, 0) { name = "Video" };
+                m_Texture = new RenderTexture(width, height, 0)
+                {
+                    name = "SLIME Video",
+                    useMipMap = false,
+                    autoGenerateMips = false,
+                    filterMode = FilterMode.Bilinear,
+                };
+                m_Texture.Create();
             }
             player.targetTexture = m_Texture;
             m_Sphere.Show(m_Texture, entry.Format);
@@ -171,7 +185,7 @@ namespace CardboardXR.Demos.Video
             entry.Status = null;
             m_Dropped = 0;
             m_NextStatus = Time.unscaledTime + k_StatusSeconds;
-            Debug.Log($"[Video] Playing {entry.Title}: {width}x{height} at {player.frameRate:F0} fps, {Clock(player.length)}, " +
+            Debug.Log($"[Video] Playing {entry.Title}: source {sourceWidth}x{sourceHeight}, texture {width}x{height} at {player.frameRate:F0} fps, {Clock(player.length)}, " +
                       $"{entry.Format}, {player.audioTrackCount} audio tracks");
             HidePanel();
         }
