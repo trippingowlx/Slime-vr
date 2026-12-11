@@ -29,7 +29,7 @@ The archive contains substantial source sets: roughly 180 C#/shader files in Car
 | Android installed-app launcher / app allow-list | Not integrated | CardboardHome's package query and launch flow is not present in the Unity scene. This requires Android package visibility, intent handling, and a dedicated VR library UI. |
 | Voice activation / magnetic-ring selection / launcher settings | Not integrated | Features from CardboardHome; require device-specific input and lifecycle validation. |
 | Cube Sandbox, Air Paint, Orb Rush and Portal | Integrated | Included in the CardboardXR demo catalog. |
-| 360° / 180° media sphere and basic stereo layouts | Integrated | Mono, side-by-side, top/bottom, 360° and 180° playback are present. |
+| 360° / 180° media sphere and basic stereo layouts | Integrated | Mono, side-by-side, top/bottom, 360° and 180° playback are present. Video output textures are capped at 2048 px per dimension to limit mobile GPU memory use. |
 | Local video library and Google Drive list/download | Integrated | Present in CardboardXR video demo; Google Drive needs network and user-provided links. |
 | mpv advanced projections (dual fisheye, cylindrical, cubemap, dual-vertical, etc.) | Not integrated | CardboardXR currently uses equirectangular 360°/180° mapping. The mpv shader is a separate renderer and requires a carefully ported/tested projection pipeline. |
 | Xreal One Pro head tracking and vendor SDK | Not integrated | The reference contains proprietary Xreal framework/runtime binaries; these are intentionally excluded. |
@@ -51,7 +51,7 @@ The archive contains substantial source sets: roughly 180 C#/shader files in Car
 - **CardboardXR:** Apache License 2.0. Its original `LICENSE` and `THIRD_PARTY_NOTICES.md` are retained with the project. This is the codebase used as SLIME's Phase 1 foundation.
 - **PhoneXR:** Apache License 2.0. Reviewed as a reference; no PhoneXR code was copied into SLIME.
 - **CardboardHome:** GPL-2.0. No CardboardHome source was copied. Reusing its implementation would impose GPL distribution obligations on a derivative, so launcher behavior is documented as future independent work.
-- **mpv-android-vr:** root project declares MIT, but the archive includes extracted Xreal framework libraries and large prebuilt native binaries. These are not included in SLIME. The advanced projection/player implementation remains a future integration item.
+- **mpv-android-vr:** root project declares MIT, but the archive includes extracted Xreal framework libraries and large prebuilt native binaries. These are not included in SLIME. The advanced projection/player implementation remains a future integration item. SLIME now bounds the playback RenderTexture to 2048 px per dimension to reduce GPU memory pressure on phones.
 
 ## Known validation limits
 
