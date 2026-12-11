@@ -1,6 +1,7 @@
 using CardboardXR.Stereo;
 using CardboardXR.UI;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace CardboardXR.Hands
 {
@@ -95,6 +96,14 @@ namespace CardboardXR.Hands
             s_Instance = this;
             m_Panel.gameObject.SetActive(false);
             m_Button.gameObject.SetActive(false);
+
+            // The floating gear is a real UI button as well as the hand-pinch target.
+            // Wire it here so gaze/tap clicks open the same settings panel instead of doing nothing.
+            var button = m_Button.GetComponentInChildren<Button>(true);
+            if (button != null)
+                button.onClick.AddListener(Open);
+            else
+                Debug.LogWarning("[Settings] The settings gear has no Button component; gaze/tap opening is unavailable.");
         }
 
         void OnEnable() => SettingsPanelHub.OpenRequested += Open;
