@@ -105,4 +105,4 @@ rate.
 
 ## SLIME Android integration updates
 
-The app-library gaze dwell selection and 2048 px video output-texture cap have been added in source, but have not yet been validated in a fresh Android build on the target phone. Confirm dwell selection timing and video clarity/playback stability during device testing. Advanced mpv projection modes and a user-facing performance settings panel remain unimplemented; no menu entries are shown for those unfinished features.
+The app-library gaze dwell selection, 2048 px video output-texture cap, and video playback-speed control have been added in source, but have not yet been validated in a fresh Android build on the target phone. Confirm dwell selection timing, video clarity/playback stability, and whether the device decoder supports playback-speed changes during device testing. Advanced mpv projection modes and a user-facing performance settings panel remain unimplemented; no menu entries are shown for those unfinished features.
