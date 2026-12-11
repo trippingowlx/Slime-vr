@@ -94,6 +94,9 @@ namespace CardboardXR.Hands
         void Awake()
         {
             s_Instance = this;
+            // Keep mobile VR responsive without requiring a manual setup step in the scene.
+            if (GetComponent<SlimeAdaptivePerformance>() == null)
+                gameObject.AddComponent<SlimeAdaptivePerformance>();
             m_Panel.gameObject.SetActive(false);
             m_Button.gameObject.SetActive(false);
 
