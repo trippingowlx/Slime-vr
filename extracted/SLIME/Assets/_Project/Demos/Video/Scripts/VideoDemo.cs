@@ -31,6 +31,8 @@ namespace CardboardXR.Demos.Video
         // Keep the GPU video surface bounded on mobile. The decoder can still read the source size,
         // but the texture sampled by both eyes never exceeds this dimension.
         const int k_MaxVideoTextureDimension = 2048;
+        // Common playback rates, from half speed to double speed.
+        static readonly float[] k_PlaybackSpeeds = { 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f };
 
         [SerializeField] VideoSphere m_Sphere;
         // The repository's placeholders. Any other videos in StreamingAssets (Tools/make_videos.sh copies
@@ -55,7 +57,9 @@ namespace CardboardXR.Demos.Video
         TMP_Text m_FormatLine;
         TMP_Text m_Time;
         M3Button m_Play;
+        M3Button m_Speed;
         M3Slider m_Seek;
+        int m_SpeedIndex = 2;
         TMP_Text m_PageLabel;
         M3Button m_PreviousPage;
         M3Button m_NextPage;
@@ -181,6 +185,8 @@ namespace CardboardXR.Demos.Video
             }
             player.targetTexture = m_Texture;
             m_Sphere.Show(m_Texture, entry.Format);
+            if (player.canSetPlaybackSpeed)
+                player.playbackSpeed = k_PlaybackSpeeds[m_SpeedIndex];
             player.Play();
             entry.Status = null;
             m_Dropped = 0;
@@ -230,6 +236,17 @@ namespace CardboardXR.Demos.Video
         {
             if (m_Library.Count > 0)
                 Play((Mathf.Max(m_Current, 0) + 1) % m_Library.Count);
+        }
+
+        void CycleSpeed()
+        {
+            if (m_Current < 0 || !m_Player.isPrepared || !m_Player.canSetPlaybackSpeed)
+                return;
+            m_SpeedIndex = (m_SpeedIndex + 1) % k_PlaybackSpeeds.Length;
+            m_Player.playbackSpeed = k_PlaybackSpeeds[m_SpeedIndex];
+            if (m_Speed != null)
+                m_Speed.Text = $"{m_Player.playbackSpeed:0.##}×";
+            Debug.Log($"[Video] Playback speed set to {m_Player.playbackSpeed:0.##}×");
         }
 
         void CycleFormat()
@@ -312,6 +329,12 @@ namespace CardboardXR.Demos.Video
                 m_FormatLine.text = entry.Status ?? entry.Format.ToString();
             }
             m_Play.Icon = ready && m_Player.isPlaying ? "pause" : "play_arrow";
+            if (m_Speed != null)
+            {
+                var canChangeSpeed = ready && m_Player.canSetPlaybackSpeed;
+                m_Speed.Interactable = canChangeSpeed;
+                m_Speed.Text = canChangeSpeed ? $"{m_Player.playbackSpeed:0.##}×" : "Speed";
+            }
             m_Time.text = ready ? $"{Clock(m_Player.time)} / {Clock(m_Player.length)}" : "";
             m_Seek.Value = ready && m_Player.length > 0 ? (float)(m_Player.time / m_Player.length) : 0f;
         }
@@ -397,12 +420,15 @@ namespace CardboardXR.Demos.Video
             M3.IconButton("Ahead 10 s", m_ControlsPage, "forward_10", M3Button.Variant.Tonal, new Vector2(100f, -20f),
                 () => Skip(k_SkipSeconds));
 
-            const float width = 168f;
-            M3.Button("Library", m_ControlsPage, "Library", M3Button.Variant.Tonal, new Vector2(-176f, -128f), ShowLibrary, "video_library",
-                width);
-            M3.Button("Next video", m_ControlsPage, "Next", M3Button.Variant.Tonal, new Vector2(0f, -128f), Next, "skip_next", width);
-            M3.Button("Format", m_ControlsPage, "Format", M3Button.Variant.Tonal, new Vector2(176f, -128f), CycleFormat, "aspect_ratio",
-                width);
+            const float width = 128f;
+            M3.Button("Library", m_ControlsPage, "Library", M3Button.Variant.Tonal, new Vector2(-210f, -128f), ShowLibrary,
+                "video_library", width);
+            m_Speed = M3.Button("Playback speed", m_ControlsPage, "1×", M3Button.Variant.Tonal,
+                new Vector2(-70f, -128f), CycleSpeed, "speed", width);
+            M3.Button("Next video", m_ControlsPage, "Next", M3Button.Variant.Tonal, new Vector2(70f, -128f), Next,
+                "skip_next", width);
+            M3.Button("Format", m_ControlsPage, "Format", M3Button.Variant.Tonal, new Vector2(210f, -128f), CycleFormat,
+                "aspect_ratio", width);
         }
 
         void Page(int step)
