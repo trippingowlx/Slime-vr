@@ -18,7 +18,6 @@ public sealed class SlimeAdaptivePerformance : MonoBehaviour
     float m_OriginalShadowDistance;
     float m_OriginalLodBias;
     float m_SampleTime;
-    float m_Elapsed;
     float m_ChangeTime;
     int m_Frames;
     int m_Level;
@@ -36,7 +35,6 @@ public sealed class SlimeAdaptivePerformance : MonoBehaviour
 
     void Update()
     {
-        m_Elapsed += Time.unscaledDeltaTime;
         m_SampleTime += Time.unscaledDeltaTime;
         m_Frames++;
 
