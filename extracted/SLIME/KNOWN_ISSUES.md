@@ -101,3 +101,8 @@ What's known:
 
 Next step if it matters: record a perfetto trace during real taps to see what drops the refresh
 rate.
+
+
+## SLIME Android integration updates
+
+The app-library gaze dwell selection and 2048 px video output-texture cap have been added in source, but have not yet been validated in a fresh Android build on the target phone. Confirm dwell selection timing and video clarity/playback stability during device testing. Advanced mpv projection modes and a user-facing performance settings panel remain unimplemented; no menu entries are shown for those unfinished features.
