@@ -424,7 +424,7 @@ namespace CardboardXR.Demos.Video
             M3.Button("Library", m_ControlsPage, "Library", M3Button.Variant.Tonal, new Vector2(-210f, -128f), ShowLibrary,
                 "video_library", width);
             m_Speed = M3.Button("Playback speed", m_ControlsPage, "1×", M3Button.Variant.Tonal,
-                new Vector2(-70f, -128f), CycleSpeed, "speed", width);
+                new Vector2(-70f, -128f), CycleSpeed, "timer", width);
             M3.Button("Next video", m_ControlsPage, "Next", M3Button.Variant.Tonal, new Vector2(70f, -128f), Next,
                 "skip_next", width);
             M3.Button("Format", m_ControlsPage, "Format", M3Button.Variant.Tonal, new Vector2(210f, -128f), CycleFormat,
