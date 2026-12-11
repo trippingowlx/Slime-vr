@@ -7,7 +7,7 @@ This file records the four nested projects found in the supplied `All in one.zip
 | Supplied project | Main technologies | Review outcome |
 |---|---|---|
 | CardboardXR | Unity 6000.6.8f1, C#, AR Foundation, ARCore/ARKit, XR Hands, Unity Inference Engine | **Phase 1 foundation.** Its Unity project is copied into this workspace, rebranded as SLIME, and its dark Material 3 palette is restyled. |
-| CardboardHome | Android Java, Cardboard SDK, gaze/magnet interaction | Launcher behavior reviewed. It is GPL-2.0; no source was copied into this project. |
+| CardboardHome | Android Java, Cardboard SDK, gaze/magnet interaction | Launcher behavior reviewed. It is GPL-2.0; no source was copied. SLIME independently implements gaze dwell selection for its app tiles. |
 | mpv-android-vr | Android Kotlin, mpv/FFmpeg, GLSL projection shader, Xreal integration | Media-player controls and projection options reviewed. The README labels it a proof of concept; packaged Xreal libraries are vendor binaries and are not included. |
 | PhoneXR | Kotlin, C++, Vulkan, ARCore, MediaPipe | Tracking and late-reprojection architecture reviewed. README and `AGENTS.md` limit the prototype to Samsung Galaxy S20 hardware with device-specific optical calibration; it is not a safe universal phone base. |
 
@@ -25,7 +25,7 @@ The archive contains substantial source sets: roughly 180 C#/shader files in Car
 | Plane/surface detection and anchors | Integrated where supported | Room scan and object placement foundation retained. |
 | Hand skeleton tracking and pinch/grab/point | Integrated where supported | MediaPipe/Unity Inference pipeline retained. |
 | Gaze, reticle and touch input | Integrated | Existing CardboardXR gaze/tap/pinch route retained. |
-| Dwell-to-select launcher navigation | Not integrated | CardboardHome has dwell selection. SLIME needs its own tested dwell controller and accessibility setting. |
+| Dwell-to-select launcher navigation | Implemented in source; needs device QA | SLIME app tiles now auto-select after 1.4 seconds of continuous pointer focus. The dwell timer resets when focus leaves the tile. |
 | Android installed-app launcher / app allow-list | Not integrated | CardboardHome's package query and launch flow is not present in the Unity scene. This requires Android package visibility, intent handling, and a dedicated VR library UI. |
 | Voice activation / magnetic-ring selection / launcher settings | Not integrated | Features from CardboardHome; require device-specific input and lifecycle validation. |
 | Cube Sandbox, Air Paint, Orb Rush and Portal | Integrated | Included in the CardboardXR demo catalog. |
