@@ -297,13 +297,13 @@ namespace CardboardXR.Hands
             return true;
         }
 
+        // Settings are accessed from the centered floating app/menu panel, not a separate
+        // palm-triggered gear that appears beside the user's hand.
         void ShowButton(bool show)
         {
-            m_ButtonShown = show;
-            if (m_Button != null)
-                M3Fade.SetShown(m_Button.gameObject, show);
-            if (show)
-                m_ButtonFilter.Reset();
+            m_ButtonShown = false;
+            if (m_Button != null && m_Button.gameObject.activeSelf)
+                M3Fade.SetShown(m_Button.gameObject, false);
         }
 
         // Between the thumb and index finger, a little toward the eyes, facing them.
