@@ -13,12 +13,10 @@ namespace CardboardXR.Hands
     // M3Theme.k_OverlayDistance from the head, in front of any scene's panels, and turning to stay in
     // front once the head has turned past the panel's edge (DeadZone), so looking at any of its buttons,
     // even the outermost, doesn't make it slide away.
-    //   Which hand pipeline is used follows the mode: in 6DoF HandTracker, whose 3D joints place the
-    //   button; in 3DoF PinchSensor, which only sees the hand in the image, so the button goes in that
-    //   direction at k_ButtonDistance (the hand isn't drawn in 3DoF anyway). Either way the palm test
-    //   is PalmGesture's, on the image. The old palm-mounted gear is intentionally kept hidden;
-    //   gaze/pinch selection of the Home target and app tiles uses the normal UI button route.
-    //   The phone-tools menu can open Home too (SettingsPanelHub). Put it on the XR Origin. Logs [Settings].
+    //   HandTracker and PinchSensor continue to provide the app's existing pinch input independently;
+    //   the hidden legacy palm gear no longer owns a separate interaction route. Looking at Home and
+    //   pinching, or dwelling on it, uses the same selectable UI button route as app tiles. The phone-
+    //   tools menu can open Home too (SettingsPanelHub). Put it on the XR Origin. Logs [Settings].
     [DefaultExecutionOrder(-115)]
     public class SettingsSummoner : MonoBehaviour
     {
@@ -104,13 +102,7 @@ namespace CardboardXR.Hands
             m_Panel.gameObject.SetActive(false);
             m_Button.gameObject.SetActive(false);
 
-            // The floating gear is a real UI button as well as the hand-pinch target.
-            // Wire it here so gaze/tap clicks open the same settings panel instead of doing nothing.
-            var button = m_Button.GetComponentInChildren<Button>(true);
-            if (button != null)
-                button.onClick.AddListener(Open);
-            else
-                Debug.LogWarning("[Settings] The settings gear has no Button component; gaze/tap opening is unavailable.");
+            // The old palm gear is inactive. Home and app-library controls are wired by their own Buttons.
         }
 
         void OnEnable() => SettingsPanelHub.OpenRequested += Open;
