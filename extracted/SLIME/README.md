@@ -9,6 +9,7 @@ SLIME is a phone-powered VR/XR application for compatible Android phones and Car
 - **Passthrough and room understanding:** camera passthrough, environment/plane detection, room scanning, surface-aware placement, and anchors.
 - **Hand interaction:** MediaPipe hand tracking, hand skeleton visualization, pinch/grab/point interactions, plus gaze/reticle and screen-tap input.
 - **Spatial UI:** Material 3-style world-space panels with a custom SLIME graphite, mint, and cyan theme; app tiles support hands-free gaze dwell selection (1.4 seconds).
+- **Home launcher:** a persistent world-space Home target opens the centered launcher by gaze dwell (1.35 seconds); the library contains SLIME experiences and installed Android launchable apps, with app icons loaded only for the visible page.
 - **Interactive experiences:** Cube Sandbox, 360 Video, Air Paint, Orb Rush, and Portal.
 - **360 media playback:** mono, side-by-side, top/bottom, 360° and 180° formats; filename tags; local Videos folder; optional Google Drive list/download workflow; play/pause, seek, next, format, and playback-speed controls (0.5×–2× when supported by the device decoder). Playback textures are capped at 2048 px per dimension to reduce mobile GPU memory use.
 
