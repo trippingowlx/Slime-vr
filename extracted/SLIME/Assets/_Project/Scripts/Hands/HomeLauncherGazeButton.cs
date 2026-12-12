@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using CardboardXR.Interaction;
 using CardboardXR.Stereo;
+using CardboardXR.UI;
 
 namespace CardboardXR.Hands
 {
@@ -61,19 +62,10 @@ namespace CardboardXR.Hands
             m_Button.transition = Selectable.Transition.ColorTint;
             m_Button.onClick.AddListener(SettingsPanelHub.OpenHome);
 
-            var labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
-            labelObject.transform.SetParent(buttonObject.transform, false);
-            var labelRect = (RectTransform)labelObject.transform;
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = new Vector2(8f, 4f);
-            labelRect.offsetMax = new Vector2(-8f, -4f);
-            var label = labelObject.GetComponent<TextMeshProUGUI>();
-            label.text = "SLIME  /  HOME";
+            var label = M3.Text("Label", m_CanvasRect, "SLIME  /  HOME", M3Theme.Type.LabelLarge,
+                Vector2.zero, m_CanvasRect.sizeDelta, new Color(0.32f, 1f, 0.86f, 1f));
             label.fontSize = 25f;
             label.fontStyle = FontStyles.Bold;
-            label.alignment = TextAlignmentOptions.Center;
-            label.color = new Color(0.32f, 1f, 0.86f, 1f);
             label.raycastTarget = false;
 
             // EventTrigger relays gaze enter/exit to this persistent controller.
