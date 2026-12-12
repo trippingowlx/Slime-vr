@@ -5,10 +5,10 @@ using UnityEngine.UI;
 
 namespace CardboardXR.Hands
 {
-    // The app's settings panel (Core's toolbar), summoned as visionOS offers its controls: look at your
-    // palm and a round gear button appears between your thumb and index finger, following the hand;
-    // pinch while it shows and the panel opens in front of you. Its X button closes it, and so does
-    // moving to another scene (Close). The panel is the same in every scene, so demos need no controls
+    // The app's settings panel (Core's toolbar) opens from the persistent gaze-dwell Home target or
+    // the phone-screen setup menu. The former palm-mounted gear is intentionally kept hidden so it
+    // cannot clutter the VR view. Its X button closes the panel, and so does moving to another scene.
+    // The panel is the same in every scene, so demos need no controls
     // of their own for what it does. While open, the panel follows the user lazily (Follow): always
     // M3Theme.k_OverlayDistance from the head, in front of any scene's panels, and turning to stay in
     // front once the head has turned past the panel's edge (DeadZone), so looking at any of its buttons,
