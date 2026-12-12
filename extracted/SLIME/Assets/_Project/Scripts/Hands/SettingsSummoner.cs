@@ -139,12 +139,7 @@ namespace CardboardXR.Hands
         // Opens the panel in front of the user, a little below eye level, facing them.
         public void Open()
         {
-            m_PanelYaw = HeadYaw();
-            m_Following = false;
-            m_YawSpeed = 0f;
-            m_Center = m_Fusion.transform.position;
-            m_CenterVelocity = Vector3.zero;
-            PlacePanel();
+            RefreshPanelPosition();
             var wasOpen = IsOpen;
             M3Fade.Show(m_Panel.gameObject);
             if (!wasOpen)
@@ -154,6 +149,19 @@ namespace CardboardXR.Hands
             }
             ShowButton(false);
             m_Palm.Reset();
+        }
+
+        // Recalculate the panel position after the library above it changes size.
+        public void RefreshPanelPosition()
+        {
+            if (m_Panel == null || m_Fusion == null)
+                return;
+            m_PanelYaw = HeadYaw();
+            m_Following = false;
+            m_YawSpeed = 0f;
+            m_Center = m_Fusion.transform.position;
+            m_CenterVelocity = Vector3.zero;
+            PlacePanel();
         }
 
         // The panel's X button, and any move to another scene.
