@@ -13,10 +13,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract SLIME project
+      - name: Validate SLIME project
         run: |
-          unzip -q SLIME-Unity-Project.zip -d extracted
           test -f extracted/SLIME/ProjectSettings/ProjectVersion.txt
+          test -f extracted/SLIME/Assets/_Project/Scenes/Core.unity
 
       - name: Build Android APK
         uses: game-ci/unity-builder@v4
