@@ -2,8 +2,8 @@ using System;
 
 namespace CardboardXR.Stereo
 {
-    // Lets code that can't reach the hands assembly open the app's settings panel: the phone-screen
-    // menu, for when there's no hand to summon it with. SettingsSummoner answers it.
+    // Routes UI requests without creating an assembly cycle: OpenRequested opens the settings toolbar
+    // (SettingsSummoner); HomeRequested opens the centered library and toolbar (AppLibrary).
     public static class SettingsPanelHub
     {
         public static event Action OpenRequested;
