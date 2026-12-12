@@ -372,7 +372,7 @@ namespace CardboardXR.Demos
             cell.gameObject.AddComponent<AppTileGaze>().Initialize(m_Tagline, app.Label, k_ExternalSection);
         }
 
-        void PickExternal(InstalledApp app)
+        void PickExternal(AndroidAppLauncher.InstalledApp app)
         {
             if (Time.unscaledTime - m_ShownAt < k_PickGuardSeconds)
                 return;
