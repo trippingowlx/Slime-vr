@@ -5,6 +5,7 @@
         "CardboardXR.Stereo",
         "CardboardXR.Hands",
         "CardboardXR.Interaction",
+        "CardboardXR.Launcher",
         "UnityEngine.UI",
         "CardboardXR.UI",
         "Unity.TextMeshPro"
