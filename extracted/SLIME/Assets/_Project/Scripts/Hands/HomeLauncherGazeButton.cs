@@ -9,7 +9,7 @@ namespace CardboardXR.Hands
 {
     // Small, persistent world-space Home target. It is gaze-dwell selectable, so the launcher
     // remains reachable without a palm gesture, screen tap, or Bluetooth clicker.
-    public sealed class HomeLauncherGazeButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    public sealed class HomeLauncherGazeButton : MonoBehaviour
     {
         const float k_DwellSeconds = 1.35f;
         const float k_Distance = 0.82f;
@@ -50,7 +50,7 @@ namespace CardboardXR.Hands
             m_Button = buttonObject.GetComponent<Button>();
             m_Button.targetGraphic = image;
             m_Button.transition = Selectable.Transition.ColorTint;
-            m_Button.onClick.AddListener(SettingsPanelHub.Open);
+            m_Button.onClick.AddListener(SettingsPanelHub.OpenHome);
 
             var labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
             labelObject.transform.SetParent(buttonObject.transform, false);
@@ -81,6 +81,17 @@ namespace CardboardXR.Hands
         void LateUpdate()
         {
             if (m_Head == null || m_CanvasRect == null) return;
+
+            // The Home target should never sit over its own launcher panel.
+            var shouldShow = !SettingsSummoner.IsPanelOpen;
+            if (m_CanvasRect.gameObject.activeSelf != shouldShow)
+            {
+                m_Gazed = false;
+                m_Fired = false;
+                m_CanvasRect.gameObject.SetActive(shouldShow);
+            }
+            if (!shouldShow) return;
+
             var right = m_Head.right * k_RightOffset;
             var down = -m_Head.up * k_DownOffset;
             var forward = m_Head.forward * k_Distance;
