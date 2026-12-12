@@ -240,8 +240,7 @@ namespace CardboardXR.Stereo
                 "qr_code_scanner", 184f);
             m_View = M3.Button("View", menu.rectTransform, "Phone view", M3Button.Variant.Text, new Vector2(0f, 0f), ToggleView,
                 "smartphone", 184f);
-            // The settings panel is summoned by looking at a palm and pinching; this is for when there's
-            // no hand to do it with.
+            // Open Settings opens the centered Home library; this phone-screen route is available outside the viewer too.
             M3.Button("Open settings", menu.rectTransform, "Open settings", M3Button.Variant.Text, new Vector2(0f, -60f),
                 ChooseOpenSettings, "settings", 184f);
             m_Menu = menuFrame.gameObject;
