@@ -228,14 +228,14 @@ namespace CardboardXR.Stereo
             scaler.matchWidthOrHeight = 1f;
             var root = (RectTransform)canvasObject.transform;
 
-            // One small settings button in the corner, clear of the alignment marker at the bottom
+            // One small phone-tools button in the corner, clear of the alignment marker at the bottom
             // center and covering as little of the view as it can: with the phone in a viewer it's
             // all that's left on screen. It opens a menu below it with Set viewer and the switch between
             // the viewer's two eye views and one view filling the screen. Both are here rather than on
             // the gaze panel because they're pressed with the phone in hand, out of the viewer, where a
             // world-space panel can't be reached.
             var corner = Frame("Corner", root, new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(40f, 40f));
-            m_SettingsButton = M3.IconButton("Settings", corner, "settings", M3Button.Variant.Tonal, Vector2.zero, ToggleMenu, 40f).gameObject;
+            m_SettingsButton = M3.IconButton("Phone tools", corner, "smartphone", M3Button.Variant.Tonal, Vector2.zero, ToggleMenu, 40f).gameObject;
             var menuFrame = Frame("Menu Frame", root, new Vector2(1f, 1f), new Vector2(-12f, -60f), new Vector2(200f, 188f));
             var menu = M3.Surface("Menu", menuFrame, Vector2.zero, new Vector2(200f, 188f), M3Theme.SurfaceContainer, M3Theme.k_ShapeSmall);
             M3.Button("Set viewer", menu.rectTransform, "Set viewer", M3Button.Variant.Text, new Vector2(0f, 60f), ChooseSetViewer,
