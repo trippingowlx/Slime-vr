@@ -73,7 +73,7 @@ namespace CardboardXR.Demos
         [Header("Phase 2: installed Android apps")]
         [SerializeField] bool m_ShowInstalledApps = true;
         [SerializeField] Color m_ExternalAppTint = new(0.24f, 0.24f, 0.24f);
-        readonly List<InstalledApp> m_ExternalApps = new();
+        readonly List<AndroidAppLauncher.InstalledApp> m_ExternalApps = new();
         readonly List<RawImage> m_ExternalIconViews = new();
         readonly List<Texture2D> m_ExternalIconTextures = new();
         readonly HashSet<string> m_LoadedExternalIcons = new();
@@ -349,7 +349,7 @@ namespace CardboardXR.Demos
             cell.gameObject.AddComponent<AppTileGaze>().Initialize(m_Tagline, description, sectionPrompt);
         }
 
-        void ExternalTile(int index, int apps, InstalledApp app)
+        void ExternalTile(int index, int apps, AndroidAppLauncher.InstalledApp app)
         {
             var cell = M3.Group($"App {app.Label}", m_Grid, CellPosition(index, apps, m_Rows), new Vector2(k_CellWidth, k_CellHeight));
             m_Cells.Add(cell.gameObject);
