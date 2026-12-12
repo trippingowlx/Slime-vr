@@ -16,9 +16,9 @@ namespace CardboardXR.Hands
     //   Which hand pipeline is used follows the mode: in 6DoF HandTracker, whose 3D joints place the
     //   button; in 3DoF PinchSensor, which only sees the hand in the image, so the button goes in that
     //   direction at k_ButtonDistance (the hand isn't drawn in 3DoF anyway). Either way the palm test
-    //   is PalmGesture's, on the image. The gear's pinch opens the panel and nothing else
-    //   (TryConsumePinch, which PinchRouter asks first). The phone-screen menu can open it too
-    //   (SettingsPanelHub), for when there's no hand. Put it on the XR Origin. Logs [Settings].
+    //   is PalmGesture's, on the image. The old palm-mounted gear is intentionally kept hidden;
+    //   gaze/pinch selection of the Home target and app tiles uses the normal UI button route.
+    //   The phone-tools menu can open Home too (SettingsPanelHub). Put it on the XR Origin. Logs [Settings].
     [DefaultExecutionOrder(-115)]
     public class SettingsSummoner : MonoBehaviour
     {
@@ -58,7 +58,7 @@ namespace CardboardXR.Hands
         [SerializeField] PinchSensor m_Sensor;
         [Tooltip("The settings panel, hidden until summoned.")]
         [SerializeField] RectTransform m_Panel;
-        [Tooltip("The gear button's canvas, shown while a palm faces the user.")]
+        [Tooltip("Legacy palm-gear canvas, kept hidden so it does not clutter the VR view.")]
         [SerializeField] RectTransform m_Button;
         [Tooltip("Optional: shown at eye level above the panel, as part of it (the app library).")]
         [SerializeField] RectTransform m_Above;
@@ -125,8 +125,8 @@ namespace CardboardXR.Hands
                 s_Instance = null;
         }
 
-        // Called by PinchRouter for each pinch, before anything else: true if the gear was showing, in which case
-        // the pinch opened the panel and should do nothing more.
+        // Legacy palm-gear hook. The gear is deliberately hidden, so this always declines; Home and app tiles
+        // are selectable Buttons and are handled by PinchRouter's standard UI-button route.
         public static bool TryConsumePinch()
         {
             if (s_Instance == null || !s_Instance.m_ButtonShown)
