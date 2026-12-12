@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CardboardXR.Hands;
+using CardboardXR.Launcher;
 using CardboardXR.Stereo;
 using CardboardXR.UI;
 using TMPro;
@@ -66,6 +67,14 @@ namespace CardboardXR.Demos
         [SerializeField] Color m_LobbyTint = new(0.29f, 0.36f, 0.54f);
 
         readonly List<(DemoCatalog.Entry entry, GameObject running)> m_Tiles = new();
+        [Header("Phase 2: installed Android apps")]
+        [SerializeField] bool m_ShowInstalledApps = true;
+        [SerializeField] Color m_ExternalAppTint = new(0.24f, 0.24f, 0.24f);
+        readonly List<InstalledApp> m_ExternalApps = new();
+        readonly List<RawImage> m_ExternalIconViews = new();
+        readonly List<Texture2D> m_ExternalIconTextures = new();
+        readonly HashSet<string> m_LoadedExternalIcons = new();
+        Coroutine m_IconLoadRoutine;
         readonly List<GameObject> m_Cells = new();
         readonly List<Image> m_Dots = new();
         M3Button m_Previous;
@@ -128,17 +137,18 @@ namespace CardboardXR.Demos
             m_Rows = Mathf.Clamp(LaunchOptions.GetInt("libraryRows", k_Rows), 1, 4);
             if (m_Settings != null)
                 m_Settings.OpenChanged += OnSettingsOpenChanged;
+            SettingsPanelHub.OpenRequested += Open;
             Layout();
         }
 
         // Sizes the surface and places the tagline for the catalog's apps at this many rows a page,
         // which the build only knows the default of. Before the panel first opens, so the settings
         // panel is placed below the library's real height.
-        void Layout()
+        void Layout(int? appsOverride = null)
         {
             if (m_Demos == null || m_Demos.Catalog == null || m_Root == null)
                 return;
-            var size = Size(m_Demos.Catalog.Demos.Count + 1, m_Rows);
+            var size = Size(appsOverride ?? m_Demos.Catalog.Demos.Count + 1, m_Rows);
             m_Root.sizeDelta = size;
             if (m_Grid != null)
                 m_Grid.sizeDelta = size;
@@ -153,6 +163,10 @@ namespace CardboardXR.Demos
         {
             if (m_Settings != null)
                 m_Settings.OpenChanged -= OnSettingsOpenChanged;
+            SettingsPanelHub.OpenRequested -= Open;
+            if (m_IconLoadRoutine != null) StopCoroutine(m_IconLoadRoutine);
+            foreach (var texture in m_ExternalIconTextures)
+                if (texture != null) Destroy(texture);
         }
 
         // The Apps button.
@@ -174,6 +188,7 @@ namespace CardboardXR.Demos
             {
                 m_Tagline.text = k_Prompt;
                 MarkRunning();
+                LoadVisibleExternalIcons();
             }
         }
 
@@ -236,17 +251,54 @@ namespace CardboardXR.Demos
                 return;
             m_Built = true;
             var demos = m_Demos.Catalog.Demos;
-            var apps = demos.Count + 1;
+            if (m_ShowInstalledApps)
+                m_ExternalApps.AddRange(AndroidAppLauncher.QueryLaunchableApps());
+            var apps = demos.Count + 1 + m_ExternalApps.Count;
+            Layout(apps);
             m_Pages = Pages(apps, m_Rows);
             Tile(0, apps, null, m_LobbyTitle, m_LobbyTagline, m_LobbyIcon, m_LobbyTint);
             for (var i = 0; i < demos.Count; i++)
                 Tile(i + 1, apps, demos[i], demos[i].Title, demos[i].Tagline, demos[i].Icon, demos[i].Tint);
+            for (var i = 0; i < m_ExternalApps.Count; i++)
+                ExternalTile(demos.Count + 1 + i, apps, m_ExternalApps[i]);
             if (m_Pages > 1)
             {
                 BuildPaging(apps);
                 Debug.Log($"[Demos] App library: {apps} apps on {m_Pages} pages of {PerPage(m_Rows)}");
             }
             ShowPage(0);
+        }
+
+        void ExternalTile(int index, int apps, InstalledApp app)
+        {
+            var cell = M3.Group($"App {app.Label}", m_Grid, CellPosition(index, apps, m_Rows), new Vector2(k_CellWidth, k_CellHeight));
+            m_Cells.Add(cell.gameObject);
+            var state = M3.Surface("State Layer", cell, Vector2.zero, cell.sizeDelta, Color.clear,
+                M3Theme.k_ShapeLarge, raycastTarget: true);
+            var button = cell.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.targetGraphic = state;
+            button.onClick.AddListener(() => PickExternal(app));
+            cell.gameObject.AddComponent<M3StateLayer>().Initialize(state, button, M3Theme.OnSurface);
+            var tile = M3.Surface("Icon Tile", cell, new Vector2(0f, 16f), new Vector2(k_IconSize, k_IconSize),
+                m_ExternalAppTint, k_IconRadius);
+            var iconRect = M3.Group("Icon", tile.rectTransform, Vector2.zero, new Vector2(k_IconSize - 12f, k_IconSize - 12f));
+            var raw = iconRect.gameObject.AddComponent<RawImage>();
+            raw.raycastTarget = false;
+            m_ExternalIconViews.Add(raw);
+            var name = M3.Text("Name", cell, app.Label, M3Theme.Type.LabelLarge, new Vector2(0f, -36f),
+                new Vector2(k_CellWidth - 8f, 20f));
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            cell.gameObject.AddComponent<AppTileGaze>().Initialize(m_Tagline, app.Label, k_Prompt);
+        }
+
+        void PickExternal(InstalledApp app)
+        {
+            if (Time.unscaledTime - m_ShownAt < k_PickGuardSeconds)
+                return;
+            if (m_Settings != null) m_Settings.Close();
+            Debug.Log($"[Demos] Picked {app.Label} in the app library (installed app)");
+            AndroidAppLauncher.Launch(app.PackageName);
         }
 
         // The arrows, round and tonal, either side of the grid at its middle height, and a dot per page
@@ -294,6 +346,38 @@ namespace CardboardXR.Demos
             // A tile on the page just left may have been the one looked at.
             if (m_Tagline != null)
                 m_Tagline.text = k_Prompt;
+            if (IsShown) LoadVisibleExternalIcons();
+        }
+
+        // Decode only the icons on the currently visible page, one per frame.
+        void LoadVisibleExternalIcons()
+        {
+            if (m_IconLoadRoutine != null) StopCoroutine(m_IconLoadRoutine);
+            m_IconLoadRoutine = StartCoroutine(LoadVisibleExternalIconsRoutine());
+        }
+
+        System.Collections.IEnumerator LoadVisibleExternalIconsRoutine()
+        {
+            var firstExternal = m_Demos.Catalog.Demos.Count + 1;
+            var perPage = PerPage(m_Rows);
+            var start = m_Page * perPage;
+            var end = Mathf.Min(start + perPage, firstExternal + m_ExternalApps.Count);
+            for (var index = Mathf.Max(start, firstExternal); index < end; index++)
+            {
+                var externalIndex = index - firstExternal;
+                if (externalIndex >= m_ExternalApps.Count || externalIndex >= m_ExternalIconViews.Count) continue;
+                var app = m_ExternalApps[externalIndex];
+                if (!m_LoadedExternalIcons.Add(app.PackageName)) continue;
+                var texture = AndroidAppLauncher.LoadIcon(app.PackageName);
+                if (texture != null)
+                {
+                    m_ExternalIconTextures.Add(texture);
+                    if (m_ExternalIconViews[externalIndex] != null)
+                        m_ExternalIconViews[externalIndex].texture = texture;
+                }
+                yield return null;
+            }
+            m_IconLoadRoutine = null;
         }
 
         // One app: an icon on a colored rounded square over its name, the whole cell the target, with
