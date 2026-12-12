@@ -77,6 +77,9 @@ namespace CardboardXR.Demos
         readonly List<Texture2D> m_ExternalIconTextures = new();
         readonly HashSet<string> m_LoadedExternalIcons = new();
         Coroutine m_IconLoadRoutine;
+        int m_ExternalStartIndex;
+        int m_FutureStartIndex;
+        int m_TotalSlots;
         readonly List<GameObject> m_Cells = new();
         readonly List<Image> m_Dots = new();
         M3Button m_Previous;
@@ -139,7 +142,7 @@ namespace CardboardXR.Demos
             m_Rows = Mathf.Clamp(LaunchOptions.GetInt("libraryRows", k_Rows), 1, 4);
             if (m_Settings != null)
                 m_Settings.OpenChanged += OnSettingsOpenChanged;
-            SettingsPanelHub.OpenRequested += Open;
+            SettingsPanelHub.HomeRequested += Open;
             Layout();
         }
 
@@ -165,7 +168,7 @@ namespace CardboardXR.Demos
         {
             if (m_Settings != null)
                 m_Settings.OpenChanged -= OnSettingsOpenChanged;
-            SettingsPanelHub.OpenRequested -= Open;
+            SettingsPanelHub.HomeRequested -= Open;
             if (m_IconLoadRoutine != null) StopCoroutine(m_IconLoadRoutine);
             foreach (var texture in m_ExternalIconTextures)
                 if (texture != null) Destroy(texture);
@@ -251,24 +254,90 @@ namespace CardboardXR.Demos
         {
             if (m_Built || m_Demos == null || m_Demos.Catalog == null)
                 return;
+
             m_Built = true;
             var demos = m_Demos.Catalog.Demos;
             if (m_ShowInstalledApps)
                 m_ExternalApps.AddRange(AndroidAppLauncher.QueryLaunchableApps());
-            var apps = demos.Count + 1 + m_ExternalApps.Count;
-            Layout(apps);
-            m_Pages = Pages(apps, m_Rows);
-            Tile(0, apps, null, m_LobbyTitle, m_LobbyTagline, m_LobbyIcon, m_LobbyTint);
+
+            // Keep each section on its own page range. Empty slots prevent sections from mixing
+            // for every libraryRows setting.
+            var perPage = PerPage(m_Rows);
+            var internalCount = demos.Count + 1;
+            m_ExternalStartIndex = NextPageStart(internalCount, perPage);
+            var externalSlots = Mathf.Max(1, m_ExternalApps.Count);
+            m_FutureStartIndex = NextPageStart(m_ExternalStartIndex + externalSlots, perPage);
+            m_TotalSlots = m_FutureStartIndex + k_FutureAppCount;
+
+            Layout(m_TotalSlots);
+            m_Pages = Pages(m_TotalSlots, m_Rows);
+
+            Tile(0, m_TotalSlots, null, m_LobbyTitle, m_LobbyTagline, m_LobbyIcon, m_LobbyTint);
             for (var i = 0; i < demos.Count; i++)
-                Tile(i + 1, apps, demos[i], demos[i].Title, demos[i].Tagline, demos[i].Icon, demos[i].Tint);
-            for (var i = 0; i < m_ExternalApps.Count; i++)
-                ExternalTile(demos.Count + 1 + i, apps, m_ExternalApps[i]);
+                Tile(i + 1, m_TotalSlots, demos[i], demos[i].Title, demos[i].Tagline, demos[i].Icon, demos[i].Tint);
+
+            for (var i = internalCount; i < m_ExternalStartIndex; i++)
+                SpacerTile(i, m_TotalSlots);
+
+            if (m_ExternalApps.Count == 0)
+                InfoTile(m_ExternalStartIndex, m_TotalSlots, "No apps found", "Installable phone apps will appear here",
+                    k_ExternalSection, "EMPTY");
+            else
+                for (var i = 0; i < m_ExternalApps.Count; i++)
+                    ExternalTile(m_ExternalStartIndex + i, m_TotalSlots, m_ExternalApps[i]);
+
+            for (var i = m_ExternalStartIndex + externalSlots; i < m_FutureStartIndex; i++)
+                SpacerTile(i, m_TotalSlots);
+
+            InfoTile(m_FutureStartIndex, m_TotalSlots, "Cinema Screen", "A dedicated cinema for your videos",
+                k_FutureSection, "SOON");
+            InfoTile(m_FutureStartIndex + 1, m_TotalSlots, "Spatial Browser", "Browse the web in your VR space",
+                k_FutureSection, "SOON");
+            InfoTile(m_FutureStartIndex + 2, m_TotalSlots, "Custom Environments", "Create and choose your own worlds",
+                k_FutureSection, "SOON");
+
             if (m_Pages > 1)
             {
-                BuildPaging(apps);
-                Debug.Log($"[Demos] App library: {apps} apps on {m_Pages} pages of {PerPage(m_Rows)}");
+                BuildPaging(m_TotalSlots);
+                Debug.Log($"[Demos] App library: {m_TotalSlots} slots on {m_Pages} pages of {PerPage(m_Rows)}");
             }
             ShowPage(0);
+        }
+
+        static int NextPageStart(int index, int perPage) =>
+            ((index + perPage - 1) / perPage) * perPage;
+
+        // Invisible slots separate the sections without changing the paging math.
+        void SpacerTile(int index, int apps)
+        {
+            var spacer = M3.Group("Section Spacer", m_Grid, CellPosition(index, apps, m_Rows),
+                new Vector2(k_CellWidth, k_CellHeight));
+            m_Cells.Add(spacer.gameObject);
+        }
+
+        // A disabled tile used for an empty state or a not-yet-available experience.
+        void InfoTile(int index, int apps, string title, string description, string sectionPrompt, string badge)
+        {
+            var cell = M3.Group($"App {title}", m_Grid, CellPosition(index, apps, m_Rows),
+                new Vector2(k_CellWidth, k_CellHeight));
+            m_Cells.Add(cell.gameObject);
+            var state = M3.Surface("State Layer", cell, Vector2.zero, cell.sizeDelta, Color.clear,
+                M3Theme.k_ShapeLarge, raycastTarget: true);
+            var button = cell.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.targetGraphic = state;
+            button.interactable = false;
+            cell.gameObject.AddComponent<M3StateLayer>().Initialize(state, button, M3Theme.OnSurfaceVariant);
+
+            var tile = M3.Surface("Placeholder Tile", cell, new Vector2(0f, 16f),
+                new Vector2(k_IconSize, k_IconSize), new Color(0.16f, 0.21f, 0.23f), k_IconRadius);
+            M3.Text("Placeholder Badge", tile.rectTransform, badge, M3Theme.Type.LabelLarge, Vector2.zero,
+                new Vector2(k_IconSize - 8f, 24f), new Color(0.48f, 0.91f, 0.81f));
+
+            var name = M3.Text("Name", cell, title, M3Theme.Type.LabelLarge, new Vector2(0f, -36f),
+                new Vector2(k_CellWidth - 8f, 20f));
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            cell.gameObject.AddComponent<AppTileGaze>().Initialize(m_Tagline, description, sectionPrompt);
         }
 
         void ExternalTile(int index, int apps, InstalledApp app)
@@ -298,9 +367,18 @@ namespace CardboardXR.Demos
         {
             if (Time.unscaledTime - m_ShownAt < k_PickGuardSeconds)
                 return;
-            if (m_Settings != null) m_Settings.Close();
+
             Debug.Log($"[Demos] Picked {app.Label} in the app library (installed app)");
-            AndroidAppLauncher.Launch(app.PackageName);
+            if (!AndroidAppLauncher.TryLaunch(app.PackageName, out var failureReason))
+            {
+                if (m_Tagline != null)
+                    m_Tagline.text = failureReason;
+                Debug.LogWarning($"[Demos] Could not launch {app.Label}: {failureReason}");
+                return;
+            }
+
+            if (m_Settings != null)
+                m_Settings.Close();
         }
 
         // The arrows, round and tonal, either side of the grid at its middle height, and a dot per page
@@ -353,9 +431,12 @@ namespace CardboardXR.Demos
 
         string SectionPrompt()
         {
-            var firstExternal = m_Demos != null && m_Demos.Catalog != null ? m_Demos.Catalog.Demos.Count + 1 : int.MaxValue;
-            return m_ExternalApps.Count > 0 && m_Page >= PageOf(firstExternal, m_Rows)
-                ? k_ExternalSection : k_SlimeSection;
+            var pageStart = m_Page * PerPage(m_Rows);
+            if (pageStart >= m_FutureStartIndex)
+                return k_FutureSection;
+            if (pageStart >= m_ExternalStartIndex)
+                return k_ExternalSection;
+            return k_SlimeSection;
         }
 
         // Decode only the icons on the currently visible page, one per frame.
@@ -367,7 +448,7 @@ namespace CardboardXR.Demos
 
         System.Collections.IEnumerator LoadVisibleExternalIconsRoutine()
         {
-            var firstExternal = m_Demos.Catalog.Demos.Count + 1;
+            var firstExternal = m_ExternalStartIndex;
             var perPage = PerPage(m_Rows);
             var start = m_Page * perPage;
             var end = Mathf.Min(start + perPage, firstExternal + m_ExternalApps.Count);
