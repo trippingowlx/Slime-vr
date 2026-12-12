@@ -10,8 +10,7 @@ using UnityEngine.XR.ARFoundation;
 namespace CardboardXR.Stereo
 {
     // Lets the user pick their viewer by scanning the QR code printed on it, like the Cardboard apps'
-    // "switch viewer" flow, and remembers it between launches. A button at the top right, where
-    // Cardboard apps put their settings gear, opens a full-screen camera view. The stereo view is
+    // "switch viewer" flow, and remembers it between launches. A phone-tools button at the top right opens a full-screen camera view. The stereo view is
     // paused while scanning, and the AR session and camera are switched on for it, then put back as
     // they were: off, unless ArPoseSource is tracking with them.
     public class ViewerSetupController : MonoBehaviour
@@ -26,7 +25,7 @@ namespace CardboardXR.Stereo
         [SerializeField] ARCameraManager m_CameraManager;
         [SerializeField] ViewerQrScanner m_Scanner;
 
-        // The corner's settings button, and the menu it opens.
+        // The corner phone-tools button, and the menu it opens.
         GameObject m_SettingsButton;
         GameObject m_Menu;
         float m_MenuCloseTime;
@@ -231,9 +230,8 @@ namespace CardboardXR.Stereo
             // One small phone-tools button in the corner, clear of the alignment marker at the bottom
             // center and covering as little of the view as it can: with the phone in a viewer it's
             // all that's left on screen. It opens a menu below it with Set viewer and the switch between
-            // the viewer's two eye views and one view filling the screen. Both are here rather than on
-            // the gaze panel because they're pressed with the phone in hand, out of the viewer, where a
-            // world-space panel can't be reached.
+            // the viewer's two eye views and one view filling the screen. These phone-only controls
+            // are separate from the centered world-space Home library.
             var corner = Frame("Corner", root, new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(40f, 40f));
             m_SettingsButton = M3.IconButton("Phone tools", corner, "smartphone", M3Button.Variant.Tonal, Vector2.zero, ToggleMenu, 40f).gameObject;
             var menuFrame = Frame("Menu Frame", root, new Vector2(1f, 1f), new Vector2(-12f, -60f), new Vector2(200f, 188f));
