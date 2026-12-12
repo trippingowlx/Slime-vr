@@ -46,6 +46,8 @@ namespace CardboardXR.Demos
         const float k_DotSize = 6f;
         const float k_DotSpacing = 12f;
         const string k_Prompt = "Look at an app to see what it is";
+        const string k_SlimeSection = "SLIME EXPERIENCES";
+        const string k_ExternalSection = "INSTALLED PHONE APPS";
         // Picks this soon after the library appears are ignored: it opens where the user is looking,
         // and the pinch that opened it (or a flicker of it) landed on a tile 0.6 s later, reopening the
         // demo just left.
@@ -186,7 +188,7 @@ namespace CardboardXR.Demos
                 m_AppsButton.Selected = show;
             if (show)
             {
-                m_Tagline.text = k_Prompt;
+                m_Tagline.text = SectionPrompt();
                 MarkRunning();
                 LoadVisibleExternalIcons();
             }
@@ -289,7 +291,7 @@ namespace CardboardXR.Demos
             var name = M3.Text("Name", cell, app.Label, M3Theme.Type.LabelLarge, new Vector2(0f, -36f),
                 new Vector2(k_CellWidth - 8f, 20f));
             name.textWrappingMode = TextWrappingModes.NoWrap;
-            cell.gameObject.AddComponent<AppTileGaze>().Initialize(m_Tagline, app.Label, k_Prompt);
+            cell.gameObject.AddComponent<AppTileGaze>().Initialize(m_Tagline, app.Label, k_ExternalSection);
         }
 
         void PickExternal(InstalledApp app)
@@ -345,8 +347,15 @@ namespace CardboardXR.Demos
                 m_Next.Interactable = m_Page < m_Pages - 1;
             // A tile on the page just left may have been the one looked at.
             if (m_Tagline != null)
-                m_Tagline.text = k_Prompt;
+                m_Tagline.text = SectionPrompt();
             if (IsShown) LoadVisibleExternalIcons();
+        }
+
+        string SectionPrompt()
+        {
+            var firstExternal = m_Demos != null && m_Demos.Catalog != null ? m_Demos.Catalog.Demos.Count + 1 : int.MaxValue;
+            return m_ExternalApps.Count > 0 && m_Page >= PageOf(firstExternal, m_Rows)
+                ? k_ExternalSection : k_SlimeSection;
         }
 
         // Decode only the icons on the currently visible page, one per frame.
@@ -401,7 +410,7 @@ namespace CardboardXR.Demos
             var running = M3.Surface("Running", cell, new Vector2(0f, -53f), new Vector2(6f, 6f), M3Theme.Primary, M3Theme.k_ShapeFull)
                 .gameObject;
             running.SetActive(false);
-            cell.gameObject.AddComponent<AppTileGaze>().Initialize(m_Tagline, string.IsNullOrEmpty(tagline) ? title : tagline, k_Prompt);
+            cell.gameObject.AddComponent<AppTileGaze>().Initialize(m_Tagline, string.IsNullOrEmpty(tagline) ? title : tagline, k_SlimeSection);
             m_Tiles.Add((entry, running));
         }
     }
