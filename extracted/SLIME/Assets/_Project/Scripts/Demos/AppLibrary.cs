@@ -162,6 +162,8 @@ namespace CardboardXR.Demos
                 m_Tagline.rectTransform.anchoredPosition = TaglinePosition(size);
                 m_Tagline.rectTransform.sizeDelta = new Vector2(size.x - 2f * k_Padding, k_TaglineHeight);
             }
+            if (m_Settings != null && m_Settings.IsOpen)
+                m_Settings.RefreshPanelPosition();
         }
 
         void OnDestroy()
@@ -201,6 +203,8 @@ namespace CardboardXR.Demos
         // greets the user (LobbyFlow).
         public void Open()
         {
+            // Build first so the settings panel is positioned using the final Home height.
+            Build();
             if (m_Settings != null)
                 m_Settings.Open();
             Show(true);
