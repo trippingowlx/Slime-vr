@@ -57,6 +57,20 @@ namespace CardboardXR.Stereo.Tests
         }
 
         [Test]
+        public void HomeSectionsStartOnTheirOwnPages()
+        {
+            // Six internal tiles fill the default page; phone apps start on page two.
+            Assert.AreEqual(6, AppLibrary.NextSectionPageStart(6, rows: 2));
+            // If internal tiles don't fill a page, the next section starts on the next page.
+            Assert.AreEqual(6, AppLibrary.NextSectionPageStart(4, rows: 2));
+            // A shorter page still aligns section boundaries to its three-cell capacity.
+            Assert.AreEqual(9, AppLibrary.NextSectionPageStart(7, rows: 1));
+            // Future experiences begin after the final installed-app page.
+            var externalStart = AppLibrary.NextSectionPageStart(6, rows: 2);
+            Assert.AreEqual(18, AppLibrary.NextSectionPageStart(externalStart + 11, rows: 2));
+        }
+
+        [Test]
         public void FewerRowsMakeMorePages()
         {
             Assert.AreEqual(3, AppLibrary.PerPage(1));
