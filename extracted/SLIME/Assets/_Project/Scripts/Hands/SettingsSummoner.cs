@@ -94,6 +94,8 @@ namespace CardboardXR.Hands
         void Awake()
         {
             s_Instance = this;
+            if (GetComponent<HomeLauncherGazeButton>() == null)
+                gameObject.AddComponent<HomeLauncherGazeButton>().Initialize(m_Fusion);
             // Keep mobile VR responsive without requiring a manual setup step in the scene.
             if (GetComponent<SlimeAdaptivePerformance>() == null)
                 gameObject.AddComponent<SlimeAdaptivePerformance>();
