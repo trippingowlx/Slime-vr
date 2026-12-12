@@ -48,6 +48,8 @@ namespace CardboardXR.Demos
         const string k_Prompt = "Look at an app to see what it is";
         const string k_SlimeSection = "SLIME EXPERIENCES";
         const string k_ExternalSection = "INSTALLED PHONE APPS";
+        const string k_FutureSection = "COMING IN FUTURE UPDATES";
+        const int k_FutureAppCount = 3;
         // Picks this soon after the library appears are ignored: it opens where the user is looking,
         // and the pinch that opened it (or a flicker of it) landed on a tile 0.6 s later, reopening the
         // demo just left.
@@ -266,7 +268,6 @@ namespace CardboardXR.Demos
 
             // Keep each section on its own page range. Empty slots prevent sections from mixing
             // for every libraryRows setting.
-            var perPage = PerPage(m_Rows);
             var internalCount = demos.Count + 1;
             m_ExternalStartIndex = NextSectionPageStart(internalCount, m_Rows);
             var externalSlots = Mathf.Max(1, m_ExternalApps.Count);
