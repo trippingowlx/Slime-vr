@@ -15,8 +15,11 @@ public sealed class SlimeAndroidBuildFix : IPreprocessBuildWithReport
         if (report.summary.platform != BuildTarget.Android)
             return;
 
+        // Cardboard's Android bridge and the custom manifest use UnityPlayerActivity.
+        // Keep the generated Android entry point on Activity, not GameActivity.
+        PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
-        Debug.Log("[SLIME] Android minimum SDK forced to API 29 before build.");
+        Debug.Log("[SLIME] Android entry point set to Activity; minimum SDK forced to API 29.");
     }
 }
 #endif
