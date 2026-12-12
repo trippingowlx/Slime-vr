@@ -77,6 +77,7 @@ namespace CardboardXR.Hands
             var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
             exit.callback.AddListener(_ => OnPointerExit(null));
             trigger.triggers.Add(exit);
+            UpdatePosition();
         }
 
         void LateUpdate()
@@ -93,6 +94,11 @@ namespace CardboardXR.Hands
             }
             if (!shouldShow) return;
 
+            UpdatePosition();
+        }
+
+        void UpdatePosition()
+        {
             var flatForward = Vector3.ProjectOnPlane(m_Head.forward, Vector3.up);
             var headYaw = flatForward.sqrMagnitude > 1e-4f
                 ? Quaternion.LookRotation(flatForward.normalized).eulerAngles.y
