@@ -37,7 +37,7 @@ namespace CardboardXR.Hands
             m_CanvasRect.sizeDelta = new Vector2(180f, 64f);
             m_CanvasRect.localScale = Vector3.one * 0.001f;
 
-            var buttonObject = new GameObject("Home Button", typeof(RectTransform), typeof(Image), typeof(Button), typeof(HomeLauncherGazeDwellTarget));
+            var buttonObject = new GameObject("Home Button", typeof(RectTransform), typeof(Image), typeof(Button), typeof(EventTrigger));
             buttonObject.transform.SetParent(m_CanvasRect, false);
             var rect = (RectTransform)buttonObject.transform;
             rect.anchorMin = Vector2.zero;
@@ -67,9 +67,15 @@ namespace CardboardXR.Hands
             label.color = new Color(0.32f, 1f, 0.86f, 1f);
             label.raycastTarget = false;
 
-            // The gaze pointer uses GazeCanvas's custom world-space raycast, not a screen raycaster.
-            var target = buttonObject.GetComponent<HomeLauncherGazeDwellTarget>();
-            target.Initialize(this);
+            // EventTrigger relays gaze enter/exit to this persistent controller.
+            var trigger = buttonObject.GetComponent<EventTrigger>();
+            trigger.triggers = new System.Collections.Generic.List<EventTrigger.Entry>();
+            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            enter.callback.AddListener(_ => OnPointerEnter(null));
+            trigger.triggers.Add(enter);
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exit.callback.AddListener(_ => OnPointerExit(null));
+            trigger.triggers.Add(exit);
         }
 
         void LateUpdate()
@@ -105,12 +111,4 @@ namespace CardboardXR.Hands
 
     }
 
-    public sealed class HomeLauncherGazeDwellTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
-    {
-        HomeLauncherGazeButton m_Owner;
-        public void Initialize(HomeLauncherGazeButton owner) => m_Owner = owner;
-        public void OnPointerEnter(PointerEventData eventData) => m_Owner?.OnPointerEnter(eventData);
-        public void OnPointerExit(PointerEventData eventData) => m_Owner?.OnPointerExit(eventData);
-    }
-    }
 }
