@@ -12,9 +12,10 @@ namespace CardboardXR.Hands
     public sealed class HomeLauncherGazeButton : MonoBehaviour
     {
         const float k_DwellSeconds = 1.35f;
-        const float k_Distance = 0.82f;
-        const float k_RightOffset = 0.28f;
-        const float k_DownOffset = 0.25f;
+        const float k_Distance = 0.95f;
+        const float k_YawOffsetDegrees = 24f;
+        const float k_DownOffset = 0.22f;
+        const float k_FollowDeadZoneDegrees = 60f;
 
         Transform m_Head;
         RectTransform m_CanvasRect;
@@ -22,14 +23,22 @@ namespace CardboardXR.Hands
         bool m_Gazed;
         bool m_Fired;
         float m_GazeStarted;
+        float m_HomeYaw;
+        float m_YawSpeed;
+        bool m_Following;
 
         public void Initialize(HeadPoseFusion fusion)
         {
             if (fusion == null || m_CanvasRect != null) return;
             m_Head = fusion.transform;
+            var flatForward = Vector3.ProjectOnPlane(m_Head.forward, Vector3.up);
+            var headYaw = flatForward.sqrMagnitude > 1e-4f
+                ? Quaternion.LookRotation(flatForward.normalized).eulerAngles.y
+                : m_Head.eulerAngles.y;
+            m_HomeYaw = headYaw + k_YawOffsetDegrees;
 
             var canvasObject = new GameObject("SLIME Home Gaze Target", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GazeCanvas));
-            canvasObject.transform.SetParent(transform, false);
+            // Keep the target in world space, not parented to the rotating head transform.
             var canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.sortingOrder = 50;
@@ -92,11 +101,16 @@ namespace CardboardXR.Hands
             }
             if (!shouldShow) return;
 
-            var right = m_Head.right * k_RightOffset;
-            var down = -m_Head.up * k_DownOffset;
-            var forward = m_Head.forward * k_Distance;
-            var position = m_Head.position + right + down + forward;
-            m_CanvasRect.SetPositionAndRotation(position, Quaternion.LookRotation(position - m_Head.position, Vector3.up));
+            var flatForward = Vector3.ProjectOnPlane(m_Head.forward, Vector3.up);
+            var headYaw = flatForward.sqrMagnitude > 1e-4f
+                ? Quaternion.LookRotation(flatForward.normalized).eulerAngles.y
+                : m_Head.eulerAngles.y;
+            m_HomeYaw = SettingsSummoner.FollowYaw(m_HomeYaw, headYaw, k_FollowDeadZoneDegrees,
+                ref m_Following, ref m_YawSpeed, Time.unscaledDeltaTime);
+
+            var direction = Quaternion.Euler(0f, m_HomeYaw, 0f) * Vector3.forward;
+            var position = m_Head.position + direction * k_Distance - Vector3.up * k_DownOffset;
+            m_CanvasRect.SetPositionAndRotation(position, Quaternion.LookRotation(direction, Vector3.up));
         }
 
         public void OnPointerEnter(PointerEventData eventData)
