@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CardboardXR.Launcher
@@ -17,6 +18,7 @@ namespace CardboardXR.Launcher
         public static List<InstalledApp> QueryLaunchableApps()
         {
             var apps = new List<InstalledApp>();
+            var seenPackages = new HashSet<string>(StringComparer.Ordinal);
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
@@ -34,7 +36,7 @@ namespace CardboardXR.Launcher
                         using var info = infos.Call<AndroidJavaObject>("get", i);
                         using var activityInfo = info.Get<AndroidJavaObject>("activityInfo");
                         var packageName = activityInfo.Get<string>("packageName");
-                        if (string.IsNullOrEmpty(packageName) || packageName == own) continue;
+                        if (string.IsNullOrEmpty(packageName) || packageName == own || !seenPackages.Add(packageName)) continue;
                         using var labelObject = info.Call<AndroidJavaObject>("loadLabel", pm);
                         var label = labelObject != null ? labelObject.Call<string>("toString") : packageName;
                         apps.Add(new InstalledApp(packageName, string.IsNullOrEmpty(label) ? packageName : label));
@@ -78,8 +80,14 @@ namespace CardboardXR.Launcher
             return null;
         }
 
-        public static void Launch(string packageName)
+        public static bool TryLaunch(string packageName, out string failureReason)
         {
+            failureReason = null;
+            if (string.IsNullOrWhiteSpace(packageName))
+            {
+                failureReason = "This app doesn't have a valid package name.";
+                return false;
+            }
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
@@ -87,13 +95,26 @@ namespace CardboardXR.Launcher
                 using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
                 using var pm = activity.Call<AndroidJavaObject>("getPackageManager");
                 using var launchIntent = pm.Call<AndroidJavaObject>("getLaunchIntentForPackage", packageName);
-                if (launchIntent == null) { Debug.LogWarning($"[Launcher] No launch intent for {packageName}"); return; }
+                if (launchIntent == null)
+                {
+                    failureReason = "Android couldn't find a launch action for this app. It may have been removed or disabled.";
+                    return false;
+                }
+
                 activity.Call("startActivity", launchIntent);
                 Debug.Log($"[Launcher] Launched {packageName}");
+                return true;
             }
-            catch (Exception e) { Debug.LogWarning($"[Launcher] Launch failed for {packageName}: {e.Message}"); }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Launcher] Launch failed for {packageName}: {e}");
+                failureReason = "Couldn't open this app. It may have been removed, disabled, or blocked by Android.";
+                return false;
+            }
 #else
-            Debug.Log($"[Launcher] (Editor/non-Android) Would launch {packageName}");
+            failureReason = "Opening installed phone apps is available on your Android device.";
+            Debug.Log($"[Launcher] (Editor/non-Android) Cannot launch {packageName}");
+            return false;
 #endif
         }
     }
