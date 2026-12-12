@@ -25,7 +25,7 @@ namespace CardboardXR.Launcher
                 using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
                 using var pm = activity.Call<AndroidJavaObject>("getPackageManager");
                 using var intent = new AndroidJavaObject("android.content.Intent", "android.intent.action.MAIN");
-                intent.Call<AndroidJavaObject>("addCategory", "android.intent.category.LAUNCHER");
+                intent.Call("addCategory", "android.intent.category.LAUNCHER");
                 using var infos = pm.Call<AndroidJavaObject>("queryIntentActivities", intent, 0);
                 var own = Application.identifier;
                 for (var i=0; i<infos.Call<int>("size"); i++)
