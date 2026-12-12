@@ -37,7 +37,7 @@ namespace CardboardXR.Hands
             m_CanvasRect.sizeDelta = new Vector2(180f, 64f);
             m_CanvasRect.localScale = Vector3.one * 0.001f;
 
-            var buttonObject = new GameObject("Home Button", typeof(RectTransform), typeof(Image), typeof(Button), typeof(HomeLauncherGazeButtonTarget));
+            var buttonObject = new GameObject("Home Button", typeof(RectTransform), typeof(Image), typeof(Button), typeof(HomeLauncherGazeDwellTarget));
             buttonObject.transform.SetParent(m_CanvasRect, false);
             var rect = (RectTransform)buttonObject.transform;
             rect.anchorMin = Vector2.zero;
@@ -68,7 +68,7 @@ namespace CardboardXR.Hands
             label.raycastTarget = false;
 
             // The gaze pointer uses GazeCanvas's custom world-space raycast, not a screen raycaster.
-            var target = buttonObject.GetComponent<HomeLauncherGazeButtonTarget>();
+            var target = buttonObject.GetComponent<HomeLauncherGazeDwellTarget>();
             target.Initialize(this);
         }
 
@@ -79,7 +79,7 @@ namespace CardboardXR.Hands
             var down = -m_Head.up * k_DownOffset;
             var forward = m_Head.forward * k_Distance;
             var position = m_Head.position + right + down + forward;
-            m_CanvasRect.SetPositionAndRotation(position, Quaternion.LookRotation(m_Head.position - position, Vector3.up));
+            m_CanvasRect.SetPositionAndRotation(position, Quaternion.LookRotation(position - m_Head.position, Vector3.up));
         }
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -103,13 +103,14 @@ namespace CardboardXR.Hands
             m_Button.onClick.Invoke();
         }
 
-        // Small forwarding component so pointer enter/exit on the button reaches the dwell controller.
-        public sealed class HomeLauncherGazeButtonTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
-        {
-            HomeLauncherGazeButton m_Owner;
-            public void Initialize(HomeLauncherGazeButton owner) => m_Owner = owner;
-            public void OnPointerEnter(PointerEventData eventData) => m_Owner?.OnPointerEnter(eventData);
-            public void OnPointerExit(PointerEventData eventData) => m_Owner?.OnPointerExit(eventData);
-        }
+    }
+
+    public sealed class HomeLauncherGazeDwellTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        HomeLauncherGazeButton m_Owner;
+        public void Initialize(HomeLauncherGazeButton owner) => m_Owner = owner;
+        public void OnPointerEnter(PointerEventData eventData) => m_Owner?.OnPointerEnter(eventData);
+        public void OnPointerExit(PointerEventData eventData) => m_Owner?.OnPointerExit(eventData);
+    }
     }
 }
