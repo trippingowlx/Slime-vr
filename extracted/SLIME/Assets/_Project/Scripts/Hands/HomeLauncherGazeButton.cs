@@ -126,6 +126,13 @@ namespace CardboardXR.Hands
             m_Fired = false;
         }
 
+        void OnDestroy()
+        {
+            // This canvas is deliberately world-rooted so it can stay reachable while the head turns.
+            if (m_CanvasRect != null)
+                Destroy(m_CanvasRect.gameObject);
+        }
+
         void Update()
         {
             if (!m_Gazed || m_Fired || m_Button == null || !m_Button.interactable) return;
