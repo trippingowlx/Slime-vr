@@ -123,7 +123,7 @@ namespace CardboardXR.Stereo
         void ChooseOpenSettings()
         {
             M3Fade.Hide(m_Menu);
-            SettingsPanelHub.Open();
+            SettingsPanelHub.OpenHome();
         }
 
         void ChooseSetViewer()
