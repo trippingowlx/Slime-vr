@@ -36,7 +36,7 @@ namespace CardboardXR.Hands
     }
 
     // Every pinch in every scene, from either source, goes through here in one order:
-    //   1. the palm's settings gear, while it shows, opens the settings panel;
+    //   1. a legacy palm settings gear, if a future build enables it (currently hidden);
     //   2. a button under the gaze is clicked, so panels work in every demo whatever it does with
     //      pinches (Orb Rush takes all of them during a round, and was swallowing the panel's);
     //   3. the scene's demo (Handler) is asked, unless the settings panel is open;
