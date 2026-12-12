@@ -10,7 +10,7 @@ using UnityEngine.XR.ARFoundation;
 namespace CardboardXR.Stereo
 {
     // Lets the user pick their viewer by scanning the QR code printed on it, like the Cardboard apps'
-    // "switch viewer" flow, and remembers it between launches. A phone-tools button at the top right opens a full-screen camera view. The stereo view is
+    // "switch viewer" flow, and remembers it between launches. A phone-tools button at the top right opens viewer and display controls. The stereo view is
     // paused while scanning, and the AR session and camera are switched on for it, then put back as
     // they were: off, unless ArPoseSource is tracking with them.
     public class ViewerSetupController : MonoBehaviour
