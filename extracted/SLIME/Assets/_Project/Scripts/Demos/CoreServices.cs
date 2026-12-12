@@ -20,7 +20,7 @@ namespace CardboardXR.Demos
         [SerializeField] PinchInput m_PinchInput;
         [SerializeField] HandInteractorRig m_HandRig;
         [SerializeField] DemoManager m_Demos;
-        [Tooltip("The app's settings panel, summoned by looking at a palm and pinching.")]
+        [Tooltip("The app's settings panel and centered Home library, opened by the gaze-dwell Home target or phone-tools menu.")]
         [SerializeField] SettingsSummoner m_Settings;
 
         public static CoreServices Instance { get; private set; }
