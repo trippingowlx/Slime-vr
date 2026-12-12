@@ -60,7 +60,7 @@ namespace CardboardXR.Hands
             labelRect.offsetMin = new Vector2(8f, 4f);
             labelRect.offsetMax = new Vector2(-8f, -4f);
             var label = labelObject.GetComponent<TextMeshProUGUI>();
-            label.text = "⌂   HOME";
+            label.text = "SLIME  /  HOME";
             label.fontSize = 25f;
             label.fontStyle = FontStyles.Bold;
             label.alignment = TextAlignmentOptions.Center;
