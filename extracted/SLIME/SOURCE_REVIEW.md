@@ -26,7 +26,7 @@ The archive contains substantial source sets: roughly 180 C#/shader files in Car
 | Hand skeleton tracking and pinch/grab/point | Integrated where supported | MediaPipe/Unity Inference pipeline retained. |
 | Gaze, reticle and touch input | Integrated | Existing CardboardXR gaze/tap/pinch route retained. |
 | Dwell-to-select launcher navigation | Implemented in source; needs device QA | SLIME app tiles now auto-select after 1.4 seconds of continuous pointer focus. The dwell timer resets when focus leaves the tile. |
-| Android installed-app launcher / app allow-list | Not integrated | CardboardHome's package query and launch flow is not present in the Unity scene. This requires Android package visibility, intent handling, and a dedicated VR library UI. |
+| Android installed-app launcher / app allow-list | Integrated independently in Phase 2A source; device QA pending | SLIME uses Android PackageManager through Unity's JNI bridge, Android 11+ package-visibility queries, gaze/pinch-selectable app tiles, and lazy icon loading. No CardboardHome source was copied. |
 | Voice activation / magnetic-ring selection / launcher settings | Not integrated | Features from CardboardHome; require device-specific input and lifecycle validation. |
 | Cube Sandbox, Air Paint, Orb Rush and Portal | Integrated | Included in the CardboardXR demo catalog. |
 | 360° / 180° media sphere and basic stereo layouts | Integrated | Mono, side-by-side, top/bottom, 360° and 180° playback are present. Video output textures are capped at 2048 px per dimension to limit mobile GPU memory use. |
@@ -50,7 +50,7 @@ The archive contains substantial source sets: roughly 180 C#/shader files in Car
 
 - **CardboardXR:** Apache License 2.0. Its original `LICENSE` and `THIRD_PARTY_NOTICES.md` are retained with the project. This is the codebase used as SLIME's Phase 1 foundation.
 - **PhoneXR:** Apache License 2.0. Reviewed as a reference; no PhoneXR code was copied into SLIME.
-- **CardboardHome:** GPL-2.0. No CardboardHome source was copied. Reusing its implementation would impose GPL distribution obligations on a derivative, so launcher behavior is documented as future independent work.
+- **CardboardHome:** GPL-2.0. No CardboardHome source was copied. SLIME independently implements the installed-app query/launch flow and gaze-dwell Home library in its own Unity code; the reference project's Java implementation is not included.
 - **mpv-android-vr:** root project declares MIT, but the archive includes extracted Xreal framework libraries and large prebuilt native binaries. These are not included in SLIME. The advanced projection/player implementation remains a future integration item. SLIME now bounds the playback RenderTexture to 2048 px per dimension to reduce GPU memory pressure on phones.
 
 ## Known validation limits
