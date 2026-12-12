@@ -268,9 +268,9 @@ namespace CardboardXR.Demos
             // for every libraryRows setting.
             var perPage = PerPage(m_Rows);
             var internalCount = demos.Count + 1;
-            m_ExternalStartIndex = NextPageStart(internalCount, perPage);
+            m_ExternalStartIndex = NextSectionPageStart(internalCount, m_Rows);
             var externalSlots = Mathf.Max(1, m_ExternalApps.Count);
-            m_FutureStartIndex = NextPageStart(m_ExternalStartIndex + externalSlots, perPage);
+            m_FutureStartIndex = NextSectionPageStart(m_ExternalStartIndex + externalSlots, m_Rows);
             m_TotalSlots = m_FutureStartIndex + k_FutureAppCount;
 
             Layout(m_TotalSlots);
@@ -308,8 +308,8 @@ namespace CardboardXR.Demos
             ShowPage(0);
         }
 
-        static int NextPageStart(int index, int perPage) =>
-            ((index + perPage - 1) / perPage) * perPage;
+        public static int NextSectionPageStart(int index, int rows) =>
+            ((index + PerPage(rows) - 1) / PerPage(rows)) * PerPage(rows);
 
         // Invisible slots separate the sections without changing the paging math.
         void SpacerTile(int index, int apps)
@@ -468,6 +468,10 @@ namespace CardboardXR.Demos
                     m_ExternalIconTextures.Add(texture);
                     if (m_ExternalIconViews[externalIndex] != null)
                         m_ExternalIconViews[externalIndex].texture = texture;
+                }
+                else
+                {
+                    m_LoadedExternalIcons.Remove(app.PackageName);
                 }
                 yield return null;
             }
