@@ -45,7 +45,6 @@ namespace CardboardXR.Demos
         const float k_DotsHeight = 14f;
         const float k_DotSize = 6f;
         const float k_DotSpacing = 12f;
-        const string k_Prompt = "Look at an app to see what it is";
         const string k_SlimeSection = "SLIME EXPERIENCES";
         const string k_ExternalSection = "INSTALLED PHONE APPS";
         const string k_FutureSection = "COMING IN FUTURE UPDATES";
@@ -198,6 +197,11 @@ namespace CardboardXR.Demos
                 m_Tagline.text = SectionPrompt();
                 MarkRunning();
                 LoadVisibleExternalIcons();
+            }
+            else if (m_IconLoadRoutine != null)
+            {
+                StopCoroutine(m_IconLoadRoutine);
+                m_IconLoadRoutine = null;
             }
         }
 
